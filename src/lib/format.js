@@ -94,10 +94,12 @@ export function linkedKeys(issuelinks, projectKey) {
 }
 
 // Group waiting requests by customer organisation for the engineering view.
+export const NO_ORG = 'No organisation';
+
 export function groupByOrganisation(requests) {
   const groups = new Map();
   for (const r of requests) {
-    const orgs = r.organisations?.length ? r.organisations : ['No organisation'];
+    const orgs = r.organisations?.length ? r.organisations : [NO_ORG];
     for (const o of orgs) {
       if (!groups.has(o)) groups.set(o, []);
       groups.get(o).push(r);
@@ -105,7 +107,8 @@ export function groupByOrganisation(requests) {
   }
   return [...groups.entries()]
     .map(([organisation, items]) => ({ organisation, count: items.length, requests: items }))
-    .sort((a, b) => b.count - a.count || a.organisation.localeCompare(b.organisation));
+    .sort((a, b) => (a.organisation === NO_ORG) - (b.organisation === NO_ORG)
+      || b.count - a.count || a.organisation.localeCompare(b.organisation));
 }
 
 // Words the customer's description shares with the bug, for the agent's "why it matched" line.

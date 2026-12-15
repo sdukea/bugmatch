@@ -68,6 +68,14 @@ test('waiting requests group by organisation, largest first', () => {
   assert.deepEqual(g.map((x) => [x.organisation, x.count]), [['Acme', 2], ['Globex', 1], ['No organisation', 1]]);
 });
 
+test('requests without an organisation are listed last, even when there are more of them', () => {
+  const g = groupByOrganisation([
+    { key: 'ENGS-1', organisations: [] }, { key: 'ENGS-2', organisations: [] },
+    { key: 'ENGS-3', organisations: ['Globex'] },
+  ]);
+  assert.deepEqual(g.map((x) => x.organisation), ['Globex', 'No organisation']);
+});
+
 test('shared words explain a match', () => {
   assert.deepEqual(sharedWords(tokenize, 'export keeps failing on large reports', 'CSV export fails for large reports'), ['export', 'fail', 'large', 'report']);
 });
