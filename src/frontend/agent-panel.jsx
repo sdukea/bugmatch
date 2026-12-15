@@ -4,6 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Stack, Inline, Text, Strong, Em, Button, Lozenge, SectionMessage, Spinner, Link, Box, xcss, DynamicTable } from '@forge/react';
 import { invoke } from '@forge/bridge';
+import { NO_ORG } from '../lib/format';
 
 const card = xcss({ padding: 'space.100', borderColor: 'color.border', borderWidth: 'border.width', borderStyle: 'solid', borderRadius: 'border.radius' });
 const lozenge = (b) => (b.statusCategory === 'done' || b.fixVersion?.released ? 'success' : b.statusCategory === 'indeterminate' ? 'inprogress' : 'default');
@@ -66,7 +67,7 @@ const RequestView = ({ data, reload }) => {
 
 const BugView = ({ data }) => {
   if (!data.total) return <Text>No customer requests are linked to this bug yet.</Text>;
-  const orgs = data.groups.filter((g) => g.organisation !== 'No organisation').length;
+  const orgs = data.groups.filter((g) => g.organisation !== NO_ORG).length;
   const rows = data.groups.flatMap((g) => g.requests.map((r) => ({
     key: `${g.organisation}-${r.key}`,
     cells: [
