@@ -50,7 +50,8 @@ modules:
   rovo:agent:
     - key: bugmatch-agent
       name: Bug Match
-      description: Tells support agents whether a customer's problem is a known engineering bug, where its fix stands, and links the request.
+      description: Tells support agents whether a customer's problem is a known
+        engineering bug, where its fix stands, and links the request.
       icon: resource:assets;icon.svg
       prompt: resource:agent-prompt;agent-prompt.txt
       conversationStarters:
@@ -74,34 +75,39 @@ modules:
       function: fn-find-known-bug
       actionVerb: GET
       description: >
-        Finds known engineering bugs matching a short description of a customer's problem. Returns
-        up to five, best first, with status, fix version, customers waiting and match strength.
+        Finds known engineering bugs matching a short description of a
+        customer's problem. Returns up to five, best first, with status, fix
+        version, customers waiting and match strength.
       inputs:
         description:
           title: Problem description
           type: string
           required: true
-          description: A short description of the customer's problem in plain words, such as a request summary.
+          description: A short description of the customer's problem in plain words, such
+            as a request summary.
     - key: get-fix-status
       name: Get fix status
       function: fn-get-fix-status
       actionVerb: GET
       description: >
-        Returns a known bug's status, fix version and date, and the support requests waiting on it.
-        Accepts a bug key, or a request key (then reports on the bug it is linked to).
+        Returns a known bug's status, fix version and date, and the support
+        requests waiting on it. Accepts a bug key, or a request key (then
+        reports on the bug it is linked to).
       inputs:
         issueKey:
           title: Issue key
           type: string
           required: true
-          description: A bug key in the engineering space or a request key in the support space, such as TD-1 or ENGS-30.
+          description: A bug key in the engineering space or a request key in the support
+            space, such as TD-1 or ENGS-30.
     - key: link-request-to-bug
       name: Link request to known bug
       function: fn-link-request
       actionVerb: UPDATE
       description: >
-        Links a support request to a known bug, so the customer sees fix status and is told when the
-        fix ships. Use only after the user confirms both keys.
+        Links a support request to a known bug, so the customer sees fix status
+        and is told when the fix ships. Use only after the user confirms both
+        keys.
       inputs:
         requestKey:
           title: Support request key
@@ -162,5 +168,4 @@ app:
       - known-bugs
       - duplicates
       - fix-status
-  # Development app id (the proof-of-concept registration). Replace after `forge register`.
-  id: ari:cloud:ecosystem::app/9b41514f-35f0-4593-9b8c-8630306ebaa2
+  id: ari:cloud:ecosystem::app/0fa689f9-43d5-40b4-8586-2a4642eb6499
