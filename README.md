@@ -33,7 +33,7 @@ Requirements: Jira with **Jira Service Management**, plus a Jira space for engin
 
 ### Try it in 3 minutes (with demo data)
 
-1. **Portal:** open the support space's portal and choose a request type. Under **Is this a known problem?**, type `export keeps failing on large reports`. The CSV export bug appears with its fix date and "4 other customers have reported this". Click **This is my problem**, fill in the form and send it.
+1. **Portal:** open the support space's portal and choose a request type whose form you can send. Bug Match shows on every request type, but a form with required fields that have no options can't be sent by anyone. Under **Is this a known problem?**, type `export keeps failing on large reports`. The CSV export bug appears with its fix date and "4 other customers have reported this". Click **This is my problem**, fill in the form and send it.
 2. **Request page:** the new request shows **Known problem**, the status and the planned fix.
 3. **Jira:** open bug TD-1 and the **Bug Match** panel. It lists the waiting customers by organisation, including yours.
 4. **Release:** release version 4.2 in the engineering space. Within seconds, every linked request gets a public comment that the fix shipped.
@@ -84,3 +84,4 @@ Requirements: Jira with **Jira Service Management**, plus a Jira space for engin
 - Matching uses bug summaries (and the customer title). Bugs with vague summaries match poorly.
 - The Customer Service Management portal doesn't support Forge yet. Bug Match works on the Jira Service Management portal.
 - Customers can always send their request without picking a suggestion. Bug Match never blocks the form.
+- The release notice comes from the app, so it's posted under the app's name ("Bug Match").
