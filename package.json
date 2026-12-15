@@ -1,0 +1,19 @@
+{
+  "name": "bugmatch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bug Match: customers find out it is a known bug, and when it will be fixed, before they file the ticket.",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/kvs": "^2.1.4",
+    "@forge/react": "^12.6.1",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.3.1"
+  },
+  "scripts": {
+    "test": "node --no-warnings --test test/",
+    "eval": "node --no-warnings eval/replay.mjs"
+  }
+}

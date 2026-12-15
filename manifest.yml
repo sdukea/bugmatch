@@ -1,0 +1,166 @@
+# Bug Match: customers find out it's a known bug, and when it will be fixed, before they file the ticket.
+modules:
+  jiraServiceManagement:portalRequestCreatePropertyPanel:
+    - key: bugmatch-portal-create
+      resource: portal-create
+      render: native
+      resolver:
+        function: resolver
+      title: Is this a known problem?
+      emitsReadyEvent: true
+      unlicensedAccess:
+        - customer
+        - unlicensed
+  jiraServiceManagement:portalRequestDetailPanel:
+    - key: bugmatch-portal-status
+      resource: portal-status
+      render: native
+      resolver:
+        function: resolver
+      title: Fix status
+      unlicensedAccess:
+        - customer
+        - unlicensed
+  jira:issuePanel:
+    - key: bugmatch-agent-panel
+      resource: agent-panel
+      render: native
+      resolver:
+        function: resolver
+      title: Bug Match
+      icon: resource:assets;icon.svg
+  jira:adminPage:
+    - key: bugmatch-admin
+      resource: admin-page
+      render: native
+      resolver:
+        function: resolver
+      title: Bug Match
+      icon: resource:assets;icon.svg
+  trigger:
+    - key: bugmatch-request-created
+      function: on-request
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+    - key: bugmatch-version-released
+      function: on-release
+      events:
+        - avi:jira:released:version
+  rovo:agent:
+    - key: bugmatch-agent
+      name: Bug Match
+      description: Tells support agents whether a customer's problem is a known engineering bug, where its fix stands, and links the request.
+      icon: resource:assets;icon.svg
+      prompt: resource:agent-prompt;agent-prompt.txt
+      conversationStarters:
+        - Is this request a known bug?
+        - When will the CSV export bug be fixed?
+        - How many customers are waiting on TD-1?
+      actions:
+        - find-known-bug
+        - get-fix-status
+        - link-request-to-bug
+  rovo:mcp:
+    - key: bugmatch-mcp
+      name: Bug Match
+      tools:
+        - find-known-bug
+        - get-fix-status
+        - link-request-to-bug
+  action:
+    - key: find-known-bug
+      name: Find known bug
+      function: fn-find-known-bug
+      actionVerb: GET
+      description: >
+        Finds known engineering bugs matching a short description of a customer's problem. Returns
+        up to five, best first, with status, fix version, customers waiting and match strength.
+      inputs:
+        description:
+          title: Problem description
+          type: string
+          required: true
+          description: A short description of the customer's problem in plain words, such as a request summary.
+    - key: get-fix-status
+      name: Get fix status
+      function: fn-get-fix-status
+      actionVerb: GET
+      description: >
+        Returns a known bug's status, fix version and date, and the support requests waiting on it.
+        Accepts a bug key, or a request key (then reports on the bug it is linked to).
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: A bug key in the engineering space or a request key in the support space, such as TD-1 or ENGS-30.
+    - key: link-request-to-bug
+      name: Link request to known bug
+      function: fn-link-request
+      actionVerb: UPDATE
+      description: >
+        Links a support request to a known bug, so the customer sees fix status and is told when the
+        fix ships. Use only after the user confirms both keys.
+      inputs:
+        requestKey:
+          title: Support request key
+          type: string
+          required: true
+          description: The key of the customer's support request, such as ENGS-30.
+        bugKey:
+          title: Bug key
+          type: string
+          required: true
+          description: The key of the known bug in the engineering space, such as TD-1.
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: on-request
+      handler: index.onRequest
+    - key: on-release
+      handler: index.onRelease
+    - key: fn-find-known-bug
+      handler: index.findKnownBug
+    - key: fn-get-fix-status
+      handler: index.getFixStatus
+    - key: fn-link-request
+      handler: index.linkRequest
+resources:
+  - key: portal-create
+    path: src/frontend/portal-create.jsx
+  - key: portal-status
+    path: src/frontend/portal-status.jsx
+  - key: agent-panel
+    path: src/frontend/agent-panel.jsx
+  - key: admin-page
+    path: src/frontend/admin.jsx
+  - key: assets
+    path: static
+  - key: agent-prompt
+    path: rovo
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - manage:jira-project
+    - read:jira-user
+    - read:servicedesk-request
+    - write:servicedesk-request
+    - manage:servicedesk-customer
+    - read:project-version:jira
+    - storage:app
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  rovo:
+    tag: bugmatch
+    description: Match customer problems to known Jira bugs and report fix status
+    keywords:
+      - known-bugs
+      - duplicates
+      - fix-status
+  # Development app id (the proof-of-concept registration). Replace after `forge register`.
+  id: ari:cloud:ecosystem::app/9b41514f-35f0-4593-9b8c-8630306ebaa2
