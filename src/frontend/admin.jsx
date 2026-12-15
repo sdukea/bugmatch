@@ -88,7 +88,13 @@ async function seed(s, say) {
   const bugKeys = {};
   for (const i of existing.body?.issues || []) {
     bugKeys[i.fields.summary] = i.key;
-    if (!i.fields.labels.includes(DEMO_LABEL)) await call(`/rest/api/3/issue/${i.key}`, 'PUT', { update: { labels: [{ add: DEMO_LABEL }] } });
+    // Bugs left from the earlier proof of concept: give them the current label and description.
+    if (!i.fields.labels.includes(DEMO_LABEL) || i.fields.labels.includes(OLD_DEMO_LABEL)) {
+      await call(`/rest/api/3/issue/${i.key}`, 'PUT', {
+        fields: { description: adf('Demo bug created by Bug Match.') },
+        update: { labels: [{ add: DEMO_LABEL }, { remove: OLD_DEMO_LABEL }] },
+      });
+    }
   }
   let created = 0;
   for (const [summary, comp, fix, status] of BUGS.filter((b) => !bugKeys[b[0]])) {
