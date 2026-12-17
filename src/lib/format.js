@@ -93,6 +93,11 @@ export function waitingText(n) {
   return `${n} other ${n === 1 ? 'customer has' : 'customers have'} reported this.`;
 }
 
+// Requests waiting on a bug, other than the one being asked about.
+export function othersWaiting(keys, requestKey) {
+  return requestKey ? keys.filter((k) => k !== requestKey) : keys;
+}
+
 export function releaseComment(title, versionName) {
   const what = title ? `the fix for "${title}"` : 'the fix for the problem you reported';
   return `Good news: ${what} shipped in version ${versionName}. Update to ${versionName} to get it. If you still see the problem after updating, reply here and we'll take another look.`;

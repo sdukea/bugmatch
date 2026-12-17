@@ -2,7 +2,7 @@ import Resolver from '@forge/resolver';
 import { route } from '@forge/api';
 import { kvs, WhereConditions } from '@forge/kvs';
 import { suggest, componentChoices, tokenize } from './lib/engine';
-import { normaliseSettings, validateSettings, linkedKeys, groupByOrganisation, sharedWords, releaseComment, candidateJql, fixText } from './lib/format';
+import { normaliseSettings, validateSettings, linkedKeys, groupByOrganisation, sharedWords, releaseComment, candidateJql, fixText, othersWaiting } from './lib/format';
 import {
   getSettings, saveSettings, jira, httpError, search, loadCandidates, bugView, publicBugView, getIssue,
   linkedRequestKeys, countOthers, linkRequestToBug, publicComment, readPanelProperty, organisationsField, serviceDeskFor, customerOrganisations,
@@ -288,9 +288,14 @@ export async function getFixStatus(payload) {
   }
   const b = await getIssue('user', bugKey, ['summary', 'status', 'fixVersions']);
   if (!b.ok) return { error: `Couldn't read ${bugKey} (${httpError(b)})` };
-  const waiting = (await linkedRequestKeys('user', bugKey, s)) || [];
+  const request = key !== bugKey ? key : null;
+  const waiting = othersWaiting((await linkedRequestKeys('user', bugKey, s)) || [], request);
   const v = bugView(bugKey, b.body.fields, s, waiting.length);
-  return { bug: bugKey, summary: v.summary, status: v.status, fix: fixText(v), fixVersion: v.fixVersion, customersWaiting: waiting.length, waitingRequests: waiting.slice(0, 50), ...(key !== bugKey ? { request: key } : {}) };
+  return {
+    bug: bugKey, summary: v.summary, status: v.status, fix: fixText(v), fixVersion: v.fixVersion,
+    ...(request ? { request, otherCustomersWaiting: waiting.length } : { customersWaiting: waiting.length }),
+    waitingRequests: waiting.slice(0, 50),
+  };
 }
 
 export async function linkRequest(payload) {

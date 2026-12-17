@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tokenize } from '../src/lib/engine.js';
 import {
-  normaliseSettings, validateSettings, candidateJql, customerTitle, fixVersionOf, fixText, waitingText, statusLabel, statusTone,
+  normaliseSettings, validateSettings, candidateJql, customerTitle, fixVersionOf, fixText, waitingText, statusLabel, statusTone, othersWaiting,
   releaseComment, linkedKeys, groupByOrganisation, sharedWords, DEFAULT_SETTINGS,
 } from '../src/lib/format.js';
 
@@ -89,4 +89,9 @@ test('a shipped fix reads as released, whatever the bug workflow says', () => {
   assert.equal(statusTone(planned), 'default');
   assert.equal(statusTone({ status: 'In Progress', statusCategory: 'indeterminate' }), 'inprogress');
   assert.equal(statusTone({ status: 'Done', statusCategory: 'done' }), 'success');
+});
+
+test('the request being asked about is not counted among the customers waiting', () => {
+  assert.deepEqual(othersWaiting(['ENGS-30', 'ENGS-35', 'ENGS-31'], 'ENGS-35'), ['ENGS-30', 'ENGS-31']);
+  assert.deepEqual(othersWaiting(['ENGS-30', 'ENGS-31'], null), ['ENGS-30', 'ENGS-31']);
 });
