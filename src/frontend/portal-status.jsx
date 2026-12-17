@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Stack, Inline, Text, Strong, Lozenge, Spinner } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { waitingText } from '../lib/format';
+import { waitingText, statusLabel, statusTone } from '../lib/format';
 
 const App = () => {
   const [data, setData] = useState(null);
@@ -30,7 +30,7 @@ const App = () => {
       <Text><Strong>Known problem</Strong></Text>
       {b.title && <Text>{b.title}</Text>}
       <Inline space="space.100" alignBlock="center" shouldWrap>
-        <Lozenge appearance={done ? 'success' : 'inprogress'}>{b.status}</Lozenge>
+        <Lozenge appearance={statusTone(b)}>{statusLabel(b)}</Lozenge>
         <Text>{b.fixText}</Text>
       </Inline>
       {waitingText(b.others) && <Text size="small">{waitingText(b.others)}</Text>}

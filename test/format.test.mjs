@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { tokenize } from '../src/lib/engine.js';
 import {
-  normaliseSettings, validateSettings, candidateJql, customerTitle, fixVersionOf, fixText, waitingText,
+  normaliseSettings, validateSettings, candidateJql, customerTitle, fixVersionOf, fixText, waitingText, statusLabel, statusTone,
   releaseComment, linkedKeys, groupByOrganisation, sharedWords, DEFAULT_SETTINGS,
 } from '../src/lib/format.js';
 
@@ -78,4 +78,15 @@ test('requests without an organisation are listed last, even when there are more
 
 test('shared words explain a match', () => {
   assert.deepEqual(sharedWords(tokenize, 'export keeps failing on large reports', 'CSV export fails for large reports'), ['export', 'fail', 'large', 'report']);
+});
+
+test('a shipped fix reads as released, whatever the bug workflow says', () => {
+  const shipped = { status: 'To Do', statusCategory: 'new', fixVersion: { name: '4.2', released: true } };
+  assert.equal(statusLabel(shipped), 'Fix released');
+  assert.equal(statusTone(shipped), 'success');
+  const planned = { status: 'To Do', statusCategory: 'new', fixVersion: { name: '4.3', released: false } };
+  assert.equal(statusLabel(planned), 'To Do');
+  assert.equal(statusTone(planned), 'default');
+  assert.equal(statusTone({ status: 'In Progress', statusCategory: 'indeterminate' }), 'inprogress');
+  assert.equal(statusTone({ status: 'Done', statusCategory: 'done' }), 'success');
 });

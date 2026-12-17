@@ -4,17 +4,16 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, { Stack, Inline, Text, Strong, Em, Button, Lozenge, SectionMessage, Spinner, Link, Box, xcss, DynamicTable } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { NO_ORG } from '../lib/format';
+import { NO_ORG, statusLabel, statusTone } from '../lib/format';
 
 const card = xcss({ padding: 'space.100', borderColor: 'color.border', borderWidth: 'border.width', borderStyle: 'solid', borderRadius: 'border.radius' });
-const lozenge = (b) => (b.statusCategory === 'done' || b.fixVersion?.released ? 'success' : b.statusCategory === 'indeterminate' ? 'inprogress' : 'default');
 const strength = (c) => (c >= 0.6 ? 'Strong match' : c >= 0.3 ? 'Possible match' : 'Weak match');
 
 const BugLine = ({ b }) => (
   <Stack space="space.050">
     <Text><Link href={`/browse/${b.key}`}>{b.key}</Link> {b.summary}</Text>
     <Inline space="space.100" alignBlock="center" shouldWrap>
-      <Lozenge appearance={lozenge(b)}>{b.status}</Lozenge>
+      <Lozenge appearance={statusTone(b)}>{statusLabel(b)}</Lozenge>
       <Text>{b.fixText}</Text>
       {typeof b.others === 'number' && <Text size="small">· {b.others} other {b.others === 1 ? 'request' : 'requests'} waiting</Text>}
     </Inline>

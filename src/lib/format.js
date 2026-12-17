@@ -69,6 +69,17 @@ export function fixText(bug) {
   return 'Not scheduled yet';
 }
 
+// The status shown next to a bug. Once its fix version has shipped, customers care about that,
+// not about whether engineering has closed the ticket yet.
+export function statusLabel(bug) {
+  return bug.fixVersion?.released ? 'Fix released' : bug.status;
+}
+
+export function statusTone(bug) {
+  if (bug.fixVersion?.released || bug.statusCategory === 'done') return 'success';
+  return bug.statusCategory === 'indeterminate' ? 'inprogress' : 'default';
+}
+
 export function formatDate(iso) {
   if (!iso) return '';
   const d = new Date(`${String(iso).slice(0, 10)}T00:00:00Z`);

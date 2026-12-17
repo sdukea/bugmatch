@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ForgeReconciler, { Stack, Inline, Box, Heading, Text, Strong, Button, Lozenge, SectionMessage, Spinner, Textfield, Label, xcss } from '@forge/react';
 import { invoke, view } from '@forge/bridge';
-import { fixText, waitingText } from '../lib/format';
+import { fixText, waitingText, statusLabel, statusTone } from '../lib/format';
 
 const DEBOUNCE_MS = 450;
 const card = xcss({ padding: 'space.150', borderColor: 'color.border', borderWidth: 'border.width', borderStyle: 'solid', borderRadius: 'border.radius' });
@@ -16,7 +16,7 @@ const Suggestion = ({ bug, onPick }) => (
     <Stack space="space.100">
       <Text><Strong>{bug.title}</Strong></Text>
       <Inline space="space.100" alignBlock="center" shouldWrap>
-        <Lozenge appearance={bug.statusCategory === 'done' ? 'success' : 'inprogress'}>{bug.status}</Lozenge>
+        <Lozenge appearance={statusTone(bug)}>{statusLabel(bug)}</Lozenge>
         <Text>{fixText(bug)}</Text>
       </Inline>
       {waitingText(bug.others) && <Text size="small">{waitingText(bug.others)}</Text>}
@@ -76,7 +76,7 @@ const App = () => {
         <SectionMessage appearance="success" title="We'll link your request to this known problem">
           <Stack space="space.100">
             <Text>{picked.title}</Text>
-            <Inline space="space.100" alignBlock="center"><Lozenge appearance="inprogress">{picked.status}</Lozenge><Text>{fixText(picked)}</Text></Inline>
+            <Inline space="space.100" alignBlock="center"><Lozenge appearance={statusTone(picked)}>{statusLabel(picked)}</Lozenge><Text>{fixText(picked)}</Text></Inline>
             <Text>Send your request as usual. You'll see the fix status on your request and hear from us when it ships.</Text>
           </Stack>
         </SectionMessage>
