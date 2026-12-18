@@ -77,7 +77,7 @@ Requirements: Jira with **Jira Service Management**, plus a Jira space for engin
   - `src/index.js`: resolvers, triggers and actions.
   - `src/frontend/*`: UI Kit screens.
 - **Tests:** `npm test` (node:test, 16 tests).
-- **Deploy:** `forge deploy`, then `forge install --product jira`.
+- **Deploy your own copy:** run `forge register` (it gives the app a new id), then `forge deploy -e production` and `forge install -e production --product jira --site <your-site>.atlassian.net`. The demo site runs the production build.
 
 ## Limits
 
