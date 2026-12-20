@@ -12,7 +12,7 @@
 
 **Bonus prizes:** Best Agents (Rovo) · Best app with Atlassian MCP
 
-> Only claim the MCP bonus after we've called the MCP endpoint from a real MCP client. The Rovo agent and its actions are verified on the site.
+> Both verified: the Rovo agent on the site (18 Dec), and the MCP tools from an external OAuth client (20 Dec): list, all three calls, and the error paths.
 
 ---
 
@@ -96,12 +96,11 @@ A clever matching method (adaptive questions) lost to a plain one (ranking by th
 6. **Jira:** open the CSV export bug in the bug space and open the **Bug Match** panel (the apps button at the top of the issue). It lists the waiting requests by organisation.
 7. **Release:** release version 4.2 in the bug space. Within a minute, each linked request gets a public comment that the fix shipped, and the request page shows **Fix released**. The admin page's **Recent activity** shows how many customers were told.
 8. **Rovo:** open Rovo chat, switch to the **Bug Match** agent and ask: *"A customer's CSV export keeps failing. Is this a known bug?"*
-9. **MCP:** the tools are served at `https://mcp.atlassian.com/forge/0fa689f9-43d5-40b4-8586-2a4642eb6499`.
+9. **MCP:** a site or org admin turns the tools on in Atlassian Administration → Apps → Sites → *your site* → **Connected apps** → Bug Match → **Enable tools** (off by default). Then connect any MCP client to `https://mcp.atlassian.com/forge/0fa689f9-43d5-40b4-8586-2a4642eb6499` and sign in. For Claude Code: `claude mcp add --transport http bugmatch https://mcp.atlassian.com/forge/0fa689f9-43d5-40b4-8586-2a4642eb6499`, then `/mcp`. The repo also has a no-dependency client: `node scripts/mcp/sign-in.mjs`, then `node scripts/mcp/client.mjs list`.
 
-> Check step 9 before submitting, and confirm the exact MCP URL format in the rovo:mcp docs.
 
 ## Bonus write-ups
 
 **Best Agents (Rovo).** The Bug Match agent (`rovo:agent`) is grounded in three actions that other agents can also call: `find-known-bug` (ranked matches with status, fix, customers waiting, match strength and matched words), `get-fix-status` (takes a bug key or a request key; for a request it follows the link and leaves that request out of the waiting count) and `link-request-to-bug` (UPDATE, used only after the user confirms both keys). The agent's prompt forbids inventing bugs, dates or counts, and all three actions run with the user's own Jira permissions.
 
-**Best app with Atlassian MCP.** The same three actions are exposed through `rovo:mcp`, with `app.rovo` metadata (tag, description, keywords) already declared for the 5 January 2027 requirement. A support engineer working in an MCP-capable assistant can check whether a customer report is a known bug and when its fix ships, using the same deterministic matcher as the portal.
+**Best app with Atlassian MCP.** The same three actions are exposed through `rovo:mcp`, with `app.rovo` metadata (tag, description, keywords) already declared for the 5 January 2027 requirement. A support engineer working in an MCP-capable assistant can check whether a customer report is a known bug and when its fix ships, using the same deterministic matcher as the portal. We tested it from outside Atlassian with a plain OAuth 2.1 client (dynamic registration + PKCE, included in the repo as `scripts/mcp/`). `tools/list` returns the three tools with their inputs. `find-known-bug` ranks the right bug with its matched words, `get-fix-status` works from a bug key or a request key, and `link-request-to-bug` is idempotent and rejects keys from the wrong spaces. Calls take 1–4 seconds.
