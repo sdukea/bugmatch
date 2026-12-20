@@ -39,6 +39,19 @@ Requirements: Jira with **Jira Service Management**, plus a Jira space for engin
 4. **Release:** release version 4.2 in the engineering space. Within seconds, every linked request gets a public comment that the fix shipped.
 5. **Rovo:** in Rovo chat, pick the **Bug Match** agent and ask *"A customer's CSV export keeps failing. Is this a known bug?"*
 
+## Use the tools over MCP
+
+The three actions are also MCP tools at `https://mcp.atlassian.com/forge/<app id>` (for the published app: `https://mcp.atlassian.com/forge/0fa689f9-43d5-40b4-8586-2a4642eb6499`). Sign-in is OAuth 2.1, limited to sites where the app is installed and its tools are enabled.
+
+1. **Enable the tools** (site or org admin): Atlassian Administration → Apps → Sites → *your site* → **Connected apps** → Bug Match → **Expose tools to MCP-compatible apps** → **Enable tools**. It's off by default.
+2. **Connect a client.** For Claude Code: `claude mcp add --transport http bugmatch https://mcp.atlassian.com/forge/0fa689f9-43d5-40b4-8586-2a4642eb6499`, then `/mcp` to sign in.
+3. **Or check from the command line** with the bundled client (Node 20+, no dependencies):
+   - `node scripts/mcp/sign-in.mjs` writes a consent URL to `scripts/mcp/auth-url.txt`. Open it, pick your site, accept.
+   - `node scripts/mcp/client.mjs list` lists the tools.
+   - `node scripts/mcp/client.mjs call find-known-bug '{"description":"export keeps failing on large reports"}'`
+
+Tools run with the signed-in user's own Jira permissions.
+
 ## What customers can see
 
 - Customers only ever see a bug's **title, status, fix version, date and waiting count**. They never see descriptions, comments, assignees or internal fields.
