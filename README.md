@@ -1,4 +1,3 @@
-
 # Bug Match
 
 **Customers find out it's a known bug, and when it will be fixed, before they file the ticket.**
